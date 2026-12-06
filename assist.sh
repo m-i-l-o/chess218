@@ -14,7 +14,10 @@ for l in sys.stdin:
     if len(p)<2: continue
     m=re.search(r'gen/gen5.py (\d+) 218 lean/Bound/data218/t\d+\.c(\d+) .* sub ', p[1])
     if m and int(p[0])>=$MINH*3600 and not os.path.exists(f'$DD/t{m.group(1)}.s{m.group(2)}.top.jobs'):
-        print(f'{m.group(1)}:{m.group(2)}')" | sort -u | tr '\n' ' ')}
+        print(f'{m.group(1)}:{m.group(2)}')
+for f in os.listdir('$DD'):
+    m=re.fullmatch(r't(\d+)\.s(\d+)\.top\.jobs', f)
+    if m and not os.path.exists(f'$DD/t{m.group(1)}.c{m.group(2)}.ctree'): print(f'{m.group(1)}:{m.group(2)}')" | sort -u | tr '\n' ' ')}
 echo "== $(date) targets (square:piece): $TARGETS"
 [ -z "$TARGETS" ] && { echo "nothing to do"; exit; }
 echo "-- re-splitting"
@@ -30,7 +33,7 @@ for t in "$TARGETS".split():
     for j in range(n):
         if not os.path.exists(f"{D}/t{k}.s{i}.c{j}.ctree"): print(k,i,j)
 PY
-RUN=$(pgrep -fc "python3 gen/gen[45].py"); P=$(( $(nproc) - RUN )); [ $P -lt 4 ] && P=4
+RUN=$(pgrep -fc "^python3 gen/"); P=$(( $(nproc) - RUN )); [ $P -lt 8 ] && P=8
 echo "-- sub-pieces: $(grep -c . assist_tasks.txt), on $P cores"
 grep . assist_tasks.txt | xargs -r -P$P -L1 sh -c 'python3 gen/gen5.py $0 218 '$DD'/t$0.s$1.c$2 gen/lean_rules_kn/rules_$0.txt sub '$DD'/t$0.s$1.top.jobs $2 > logs/t$0s$1c$2.log 2>&1 && echo "sub-piece $0.$1.$2 done"' || true
 echo "-- merging $(date)"
