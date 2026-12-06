@@ -2,13 +2,16 @@ import sys,glob,os,time
 S=10**6
 def nums(path):
     acc=0;sh=0
-    for ch in open(path).read():
+    try: data=open(path).read()
+    except FileNotFoundError: return
+    for ch in data:
         n=ord(ch)
         if 48<=n<112:
             v=n-48
             if v<32: yield acc+(v<<sh); acc=0; sh=0
             else: acc+=(v-32)<<sh; sh+=5
 for p in sorted(glob.glob(sys.argv[1] if len(sys.argv)>1 else os.path.expanduser("~/chess218/lean/Bound/data218/*.part"))):
+    if not os.path.exists(p): continue
     it=nums(p); st=[]; leaves=certs=0; maxd=0
     def cert():
         k=next(it)
