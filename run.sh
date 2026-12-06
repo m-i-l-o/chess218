@@ -11,7 +11,7 @@ fi
 if [ "$1" != "fg" ]; then nohup bash "$0" fg > run.log 2>&1 & echo "Started. Check progress with:  bash $ROOT/run.sh status"; exit; fi
 set -e
 echo "== setup $(date)"
-sudo apt-get update -qq && sudo apt-get install -y -qq python3-pip python3-numpy git curl >/dev/null
+sudo apt-get -o DPkg::Lock::Timeout=900 update -qq && sudo apt-get -o DPkg::Lock::Timeout=900 install -y -qq python3-pip python3-numpy git curl >/dev/null
 pip3 install --break-system-packages -q highspy
 [ -x ~/.elan/bin/lake ] || curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
 export PATH=$HOME/.elan/bin:$PATH
