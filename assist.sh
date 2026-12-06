@@ -3,6 +3,7 @@
 # Whichever finishes first wins: a finished re-split is merged in (merge.py) and the original is stopped.
 # Usage: bash assist.sh [min_hours]      (default 2)   Progress: assist.log
 cd "$(dirname "$0")"; ROOT=$PWD
+if [ "$1" != "fg" ] && pgrep -f "assist.sh fg" >/dev/null; then echo "assist is already running (see assist.log); not starting another"; exit; fi
 if [ "$1" != "fg" ]; then setsid nohup bash "$ROOT/assist.sh" fg "${1:-2}" > assist.log 2>&1 < /dev/null & echo "assist started; progress in $ROOT/assist.log"; exit; fi
 MINH=${2:-2}; DD=lean/Bound/data218
 export BAS=1 ONE=1 SBIT=100 SB=10
