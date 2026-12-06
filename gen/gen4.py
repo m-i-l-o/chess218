@@ -42,6 +42,20 @@ def certify(dual,lo,hi):
     term=[max(g[j]*lo[j],g[j]*hi[j]) for j in range(n)]
     return rhs+sum(term),g,term,W
 stats=collections.Counter()
+def farkas(lo,hi):
+    """An empty branch: scale the solver's infeasibility ray into leaf weights whose bound is below the limit."""
+    ok,has,ray=h.getDualRay()
+    if not has:
+        h.setOptionValue("presolve","off"); h.run(); ok,has,ray=h.getDualRay(); h.setOptionValue("presolve","choose")
+    assert has, "infeasible branch without a ray"
+    for sgn in (-1,1):
+        y=[max(0.0,sgn*v) for v in ray]
+        lam=1e3
+        while lam<1e12:
+            b,g,term,W=certify([lam*v for v in y],lo,hi)
+            if b<LIM: return W
+            lam*=4
+    raise AssertionError("could not certify infeasible branch")
 OUT=open(out+".ctree.part","w"); BUF=[]; NCH=[0]
 def put(x):
     assert x>=0
@@ -67,6 +81,8 @@ def solve(lo,hi):
     lo=lo[:]; hi=hi[:]; toks=[]
     while True:
         h.changeColsBounds(n,np.arange(n,dtype=np.int32),np.array(lo,float),np.array(hi,float)); run('main')
+        if h.getModelStatus()==highspy.HighsModelStatus.kInfeasible:
+            W=farkas(lo,hi); stats["certs"]+=1; stats["infeasible"]+=1; stats["leaves"]+=1; put(0); putcert(W); return
         assert h.getModelStatus()==highspy.HighsModelStatus.kOptimal, h.modelStatusToString(h.getModelStatus())
         b,g,term,W=certify(h.getSolution().row_dual,lo,hi); stats["certs"]+=1
         if b<LIM: stats["leaves"]+=1; put(0); putcert(W); return
