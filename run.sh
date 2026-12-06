@@ -43,7 +43,7 @@ python3 -c "$PLAN" | while read k D; do
   [ "$D" = 0 ] && continue
   [ -f lean/Bound/data218/t$k.ctree ] && continue
   [ -f lean/Bound/data218/t$k.top.ctree ] || echo "$k $D"
-done | xargs -P"$(nproc)" -L1 sh -c 'python3 gen/gen5.py $0 218 lean/Bound/data218/t$0.top gen/lean_rules_kn/rules_$0.txt top $1 > logs/top$0.log 2>&1 && echo "top $0 done"'
+done | xargs -r -P"$(nproc)" -L1 sh -c 'python3 gen/gen5.py $0 218 lean/Bound/data218/t$0.top gen/lean_rules_kn/rules_$0.txt top $1 > logs/top$0.log 2>&1 && echo "top $0 done"' || true
 echo "-- tasks"
 python3 - > tasks.txt <<'PY'
 import os
@@ -59,7 +59,7 @@ for k in sorted(range(64), key=lambda k:(d(k),-(k in (0,7,56,63)))):
 print("\n".join(out))
 PY
 echo "tasks: $(grep -c . tasks.txt)"
-grep . tasks.txt | xargs -P"$(nproc)" -L1 sh -c 'if [ $0 = W ]; then python3 gen/gen4.py $1 218 lean/Bound/data218/t$1 gen/lean_rules_kn/rules_$1.txt > logs/t$1.log 2>&1 && echo "square $1 done"; else python3 gen/gen5.py $1 218 lean/Bound/data218/t$1.c$2 gen/lean_rules_kn/rules_$1.txt sub lean/Bound/data218/t$1.top.jobs $2 > logs/t$1c$2.log 2>&1 && echo "chunk $1.$2 done"; fi'
+grep . tasks.txt | xargs -r -P"$(nproc)" -L1 sh -c 'if [ $0 = W ]; then python3 gen/gen4.py $1 218 lean/Bound/data218/t$1 gen/lean_rules_kn/rules_$1.txt > logs/t$1.log 2>&1 && echo "square $1 done"; else python3 gen/gen5.py $1 218 lean/Bound/data218/t$1.c$2 gen/lean_rules_kn/rules_$1.txt sub lean/Bound/data218/t$1.top.jobs $2 > logs/t$1c$2.log 2>&1 && echo "chunk $1.$2 done"; fi' || true
 rm -f lean/Bound/data218/*.rows
 echo "== lean $(date)"
 cd lean && python3 gen_lean218.py
