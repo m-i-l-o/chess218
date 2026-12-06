@@ -1,4 +1,4 @@
-import Bound.Tree
+import Bound.Split
 /-! Reading token files (not part of what needs trusting: the soundness theorem holds for any tree). -/
 namespace Bound
 
@@ -67,5 +67,31 @@ partial def parseTreeC (a : Array Nat) (S : Nat) (pos : Nat) : Tree × Nat :=
     let (t1, p') := parseTreeC a S p
     (.split j t0 t1, p')
   else (.leaf [], pos + 1)
+
+instance : Inhabited TTree := ⟨.leaf []⟩
+
+partial def parseTTreeC (a : Array Nat) (S : Nat) (pos : Nat) : TTree × Nat :=
+  let tag := a.getD pos 0
+  let readW (p : Nat) : Cert × Nat :=
+    let (w, p') := readWC a S (p + 1) 0 (a.getD p 0) #[]
+    (w.toList, p')
+  if tag == 0 then let (w, p) := readW (pos + 1); (.leaf w, p)
+  else if tag == 1 then
+    let (w, p) := readW (pos + 1)
+    let k := a.getD p 0
+    let fx := (List.range k).map fun i => (a.getD (p + 1 + 2 * i) 0, (a.getD (p + 2 + 2 * i) 0 : Int))
+    let (t, p') := parseTTreeC a S (p + 1 + 2 * k)
+    (.fix w fx t, p')
+  else if tag == 2 then
+    let j := a.getD (pos + 1) 0
+    let (t0, p) := parseTTreeC a S (pos + 2)
+    let (t1, p') := parseTTreeC a S p
+    (.split j t0 t1, p')
+  else if tag == 3 then (.hole (a.getD (pos + 1) 0), pos + 2)
+  else (.leaf [], pos + 1)
+
+/-- Bound arrays of a chunk: the root bounds with listed variables fixed. -/
+def applyCh (lo hi : Array Int) (ch : List (Nat × Int)) : Array Int × Array Int :=
+  ch.foldl (fun (p : Array Int × Array Int) (jv : Nat × Int) => (p.1.setIfInBounds jv.1 jv.2, p.2.setIfInBounds jv.1 jv.2)) (lo, hi)
 
 end Bound

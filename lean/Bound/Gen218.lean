@@ -78,8 +78,49 @@ theorem loArr_spec (j : Nat) (hj : j < numVars2) : loArr.getD j 0 = 0 := by
   unfold loArr; simp [Array.getD, hj]
 
 
-theorem model_le_218_of (p : Position) (K : Nat) (hc : CaseK p K) (t : Tree)
-    (hT : chkA (mdlOf K) 1000000 219000000 t loArr hiArr = true) :
+/-- Square `K` is settled: every admissible model point within the root bounds is below 219. -/
+def Sq218 (K : Nat) : Prop :=
+  ∀ x, Ok (mdlOf K) x → InB (mdlOf K) x (getA loArr) (getA hiArr) →
+    1000000 * sumTo (fun j => (mdlOf K).obj j * x j) (mdlOf K).n < 219000000
+
+theorem sq_of_chkA (K : Nat) (t : Tree) (hT : chkA (mdlOf K) 1000000 219000000 t loArr hiArr = true) :
+    Sq218 K := fun x hx hb => chkA_sound _ _ _ x hx t _ _ hT hb
+
+/-- An impossible bound pair, used for unused hole numbers. -/
+def noBnd : Array Int × Array Int := (#[1], #[0])
+
+theorem chunk_noBnd (K : Nat) (x : Nat → Int) : ChunkOk (mdlOf K) 1000000 219000000 x noBnd := by
+  intro hb
+  have h := hb 0 (by simp [mdlOf, mkMdl, numVars2])
+  simp [noBnd, getA] at h
+  omega
+
+theorem sq_of_chkT (K : Nat) (H : Nat → Array Int × Array Int) (t : TTree)
+    (hT : chkT (mdlOf K) 1000000 219000000 H t loArr hiArr = true)
+    (hH : ∀ i x, Ok (mdlOf K) x → ChunkOk (mdlOf K) 1000000 219000000 x (H i)) : Sq218 K :=
+  fun x hx hb => chkT_sound _ _ _ H x hx (fun i => hH i x hx) t _ _ hT hb
+
+/-- `P` holds for every element (unfolds to a plain conjunction, easy to supply). -/
+def allP {α : Type} (P : α → Prop) : List α → Prop
+  | [] => True
+  | a :: l => P a ∧ allP P l
+
+theorem allP_getD {α : Type} (P : α → Prop) (d : α) (hd : P d) :
+    ∀ (L : List α) (i : Nat), allP P L → P (L.getD i d)
+  | [], i, _ => by simpa [List.getD] using hd
+  | _ :: _, 0, h => by simpa [List.getD] using h.1
+  | _ :: l, i + 1, h => by simpa [List.getD_cons_succ] using allP_getD P d hd l i h.2
+
+/-- A split square: a top tree whose hole `i` is the `i`-th chunk's bounds, every chunk proven. -/
+theorem sq_of_chunks (K : Nat) (L : List (Array Int × Array Int)) (t : TTree)
+    (hT : chkT (mdlOf K) 1000000 219000000 (fun i => L.getD i noBnd) t loArr hiArr = true)
+    (hL : allP (fun b => ∀ x, Ok (mdlOf K) x → ChunkOk (mdlOf K) 1000000 219000000 x b) L) :
+    Sq218 K :=
+  sq_of_chkT K _ t hT fun i x hx =>
+    allP_getD (fun b => ∀ x, Ok (mdlOf K) x → ChunkOk (mdlOf K) 1000000 219000000 x b) noBnd
+      (fun x _ => chunk_noBnd K x) L i hL x hx
+
+theorem model_le_218_of (p : Position) (K : Nat) (hc : CaseK p K) (hS : Sq218 K) :
     eval (xv p) objective + c1Val p + c2Val p ≤ 218 := by
   have hK := hc.lt
   have hW := List.all_eq_true.1 (List.all_eq_true.1 rules_wf K (List.mem_range.2 hK))
@@ -91,7 +132,7 @@ theorem model_le_218_of (p : Position) (K : Nat) (hc : CaseK p K) (t : Tree)
     have hj' : j < numVars2 := hj
     rw [getA_eq, getA_eq, loArr_spec j hj']
     exact ⟨xv2_nonneg p K j, xv2_le p hc.adm K j hj'⟩
-  have h := chkA_sound (mdlOf K) 1000000 219000000 (xv2 p K) hok t loArr hiArr hT hb
+  have h := hS (xv2 p K) hok hb
   have e : sumTo (fun j => (mdlOf K).obj j * xv2 p K j) (mdlOf K).n = eval (xv2 p K) objective2 := by
     rw [eval_eq_sum _ _ numVars2 objective2_lt]
     apply sumTo_congr; intro j hj
@@ -109,10 +150,10 @@ theorem model_le_218_of (p : Position) (K : Nat) (hc : CaseK p K) (t : Tree)
 /-- If a square's tree passes, White has at most 218 legal moves in every reachable
     position, with White to move, whose Black king is on that square. -/
 theorem legal_le_218_of {g : Game} (hw : g.pos.turn = .white) (K : Nat) (hc : CaseK g.pos K)
-    (t : Tree) (hT : chkA (mdlOf K) 1000000 219000000 t loArr hiArr = true) :
+    (hS : Sq218 K) :
     (legalMoves g.pos).length ≤ 218 := by
   have h1 := legal_le_model2 g.pos hc.adm hw
-  have h2 := model_le_218_of g.pos K hc t hT
+  have h2 := model_le_218_of g.pos K hc hS
   omega
 
 end Bound.V218
