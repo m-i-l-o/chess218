@@ -65,7 +65,7 @@ def run(kind):
     t=time.time(); h.run(); stats[kind+'_t']+=time.time()-t; stats[kind+'_it']+=h.getInfo().simplex_iteration_count; stats[kind+'_n']+=1
 
 JOBS=[]
-DEPTH=int(sys.argv[6]) if MODE=="top" else -1
+DEPTH=int(sys.argv[6]) if MODE=="top" else (int(sys.argv[8]) if MODE=="subtop" else -1)
 def solve(lo,hi,d=0):
     if d==DEPTH:
         ch=[(j,lo[j]) for j in range(n) if lo[j]==hi[j] and LO[j]!=HI[j]]
@@ -124,13 +124,13 @@ def solve(lo,hi,d=0):
 t0=time.time()
 h.changeColsBounds(n,np.arange(n,dtype=np.int32),np.array(LO,float),np.array(HI,float)); h.run()
 print("root",round(h.getInfo().objective_function_value,2),flush=True)
-if MODE=="sub":
+if MODE in ("sub","subtop"):
     ch=open(sys.argv[6]).read().split("\n")[int(sys.argv[7])].split()
     L0=LO[:]; H0=HI[:]
     for a in range(0,len(ch),2): L0[int(ch[a])]=H0[int(ch[a])]=int(ch[a+1])
     h.changeColsBounds(n,np.arange(n,dtype=np.int32),np.array(L0,float),np.array(H0,float)); h.run()
     solve(L0,H0)
 else: solve(LO,HI)
-if MODE=="top": open(out+".jobs","w").write("\n".join(" ".join(f"{j} {v}" for j,v in c) for c in JOBS)+"\n")
+if MODE in ("top","subtop"): open(out+".jobs","w").write("\n".join(" ".join(f"{j} {v}" for j,v in c) for c in JOBS)+"\n")
 flush(); OUT.write("\n"); OUT.close(); os.replace(out+".ctree.part",out+".ctree")
 print({k:(round(v,1) if isinstance(v,float) else v) for k,v in stats.items()},f"{time.time()-t0:.0f}s")
