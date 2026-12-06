@@ -80,8 +80,9 @@ def run(kind):
 
 JOBS=[]
 DEPTH=int(sys.argv[6]) if MODE=="top" else (int(sys.argv[8]) if MODE=="subtop" else -1)
-def solve(lo,hi,d=0):
-    if d==DEPTH:
+LEFTX=int(os.environ.get("LEFTX","0"))   # keep splitting this many extra levels down the all-left branch
+def solve(lo,hi,d=0,left=True):
+    if d==DEPTH+(LEFTX if left else 0) or (d>=DEPTH and not left and DEPTH>=0):
         ch=[(j,lo[j]) for j in range(n) if lo[j]==hi[j] and LO[j]!=HI[j]]
         put(3); put(len(JOBS)); JOBS.append(ch); return
     lo=lo[:]; hi=hi[:]; toks=[]
@@ -134,9 +135,9 @@ def solve(lo,hi,d=0):
         l1,h1=lo[:],hi[:]; l1[j]=h1[j]=hi[j]
         put(2); put(j)
         if BAS: h.setBasis(bs)
-        solve(l0,h0,d+1)
+        solve(l0,h0,d+1,left)
         if BAS: h.setBasis(bs)
-        solve(l1,h1,d+1); return
+        solve(l1,h1,d+1,False); return
 t0=time.time()
 h.changeColsBounds(n,np.arange(n,dtype=np.int32),np.array(LO,float),np.array(HI,float)); h.run()
 print("root",round(h.getInfo().objective_function_value,2),flush=True)
