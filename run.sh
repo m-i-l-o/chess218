@@ -8,7 +8,7 @@ if [ "$1" = "status" ]; then
   echo "trees done: $(ls lean/Bound/data218/*.ctree 2>/dev/null | wc -l)/64   running: $(pgrep -fc 'gen4.py' )"
   tail -n 5 run.log; exit
 fi
-if [ "$1" != "fg" ]; then nohup bash "$0" fg > run.log 2>&1 & echo "Started. Check progress with:  bash $ROOT/run.sh status"; exit; fi
+if [ "$1" != "fg" ]; then setsid nohup bash "$ROOT/run.sh" fg > run.log 2>&1 < /dev/null & echo "Started. Check progress with:  bash $ROOT/run.sh status"; exit; fi
 set -e
 echo "== setup $(date)"
 sudo apt-get -o DPkg::Lock::Timeout=900 update -qq && sudo apt-get -o DPkg::Lock::Timeout=900 install -y -qq python3-pip python3-numpy git curl >/dev/null
