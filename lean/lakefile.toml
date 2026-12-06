@@ -1,0 +1,9 @@
+name = "bound"
+defaultTargets = ["Bound"]
+
+[[lean_lib]]
+name = "Bound"
+
+[[lean_exe]]
+name = "bench"
+root = "Bench"
