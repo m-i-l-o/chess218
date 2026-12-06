@@ -3,7 +3,7 @@ re-split piece is finished and the original piece is not. Nested hole 0 takes nu
 takes number N+j-1 (N = old hole count). Files are renamed into the usual t<k>.c<n>.ctree names.
 usage: python3 merge.py DIR k i"""
 import os, sys
-D, k, i = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+D, k, i = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); REPLACE = "--replace" in sys.argv
 def dec(path):
     out = []; acc = 0; sh = 0
     for ch in open(path).read():
@@ -36,7 +36,9 @@ def walk(a, p, out, onhole):
 top = f"{D}/t{k}.top"; sub = f"{D}/t{k}.s{i}.top"
 jobs = open(top + ".jobs").read().rstrip("\n").split("\n"); N = len(jobs)
 sjobs = open(sub + ".jobs").read().rstrip("\n").split("\n"); M = len(sjobs)
-assert not os.path.exists(f"{D}/t{k}.c{i}.ctree"), "original piece already finished; nothing to merge"
+if os.path.exists(f"{D}/t{k}.c{i}.ctree"):
+    assert REPLACE, "original piece already finished; nothing to merge"
+    os.replace(f"{D}/t{k}.c{i}.ctree", f"{D}/t{k}.c{i}.ctree.uncut")
 assert all(os.path.exists(f"{D}/t{k}.s{i}.c{j}.ctree") for j in range(M)), "re-split not finished"
 num = lambda j: i if j == 0 else N + j - 1
 nested = dec(sub + ".ctree")
