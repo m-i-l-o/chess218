@@ -63,3 +63,9 @@ modules and checks everything. `SAVING.md` covers copying the trees off a rented
 ## Credits
 The integer-programming approach to the 218 question follows Tobs40's work. All code here is written from scratch;
 it uses only Lean's core library (no Mathlib) for the proof, and HiGHS (search only, untrusted) to find certificates.
+
+SHA-256 checksums of the archives:
+```
+dd3a696142f53791ca4a2f13b37871140a6673b58f203221362f2ceb83167279  trees218.tar.gz
+9ac8a225b1c1e9cb55cb18d0cb56bb61da42cfce7b7cb672bcaa3e2590892dc0  lean-build.tar.gz
+```
