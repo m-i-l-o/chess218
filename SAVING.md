@@ -16,13 +16,15 @@ sleep 15; aws ec2 associate-iam-instance-profile --region us-east-2 --instance-i
 ## 2. On the machine: pack and upload
 ```
 cd ~/chess218 && git pull -q && bash save.sh chess218-trees-<ACCOUNT>     # the name step 1 printed
-tail -3 ~/chess218/save.log
+#   add --with-build to also save Lean's compiled results (bigger; lets VS Code open the proof instantly)
+tail -5 ~/chess218/save.log      # done when it says == DONE
 ```
 
 ## 3. In CloudShell: get download links (valid 24 h), open them in the browser
 ```
 aws s3 presign s3://$B/trees218.tar.gz --expires-in 86400
 aws s3 presign s3://$B/trees218.sha256 --expires-in 86400
+# if you saved the build too: aws s3 presign s3://$B/lean-build.tar.gz --expires-in 86400
 ```
 Copy `trees218.tar.gz` to the external drive. Check it in Windows Command Prompt:
 `certutil -hashfile E:\trees218.tar.gz SHA256` (use the drive's letter) — it must match trees218.sha256.
