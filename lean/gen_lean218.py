@@ -44,7 +44,9 @@ theorem chunk218_{k}_{i} : ∀ x, Ok (mdlOf {k}) x → ChunkOk (mdlOf {k}) 10000
     proof = "⟨" + ", ".join(f"chunk218_{k}_{i}" for i in range(n)) + ", trivial⟩"
     open(f"Bound/T218/K{k}.lean", "w").write(
         "".join(f"import Bound.T218.K{k}C{i}\n" for i in range(n)) + f'''/-! Square {k}: top of a split 218 tree, and assembly of its {n} chunks. -/
-{HEAD}def chunks218_{k} : List (Array Int × Array Int) := [{L}]
+{HEAD}set_option maxRecDepth 100000   -- long chunk lists (corners have 400+ pieces)
+
+def chunks218_{k} : List (Array Int × Array Int) := [{L}]
 {tree_def(f"top218_{k}", f"t{k}.top.ctree", "parseTTreeC")}
 theorem top218_ok_{k} : chkT (mdlOf {k}) 1000000 219000000 (fun i => chunks218_{k}.getD i noBnd) top218_{k} loArr hiArr = true := by
   native_decide
