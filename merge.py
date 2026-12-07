@@ -54,4 +54,5 @@ jobs[i] = sjobs[0]; jobs += sjobs[1:]
 open(top + ".ctree.new", "w").write(enc(out)); open(top + ".jobs.new", "w").write("\n".join(jobs) + "\n")
 for j in range(M): os.replace(f"{D}/{PRE}.s{i}.c{j}.ctree", f"{D}/{PRE}.c{num(j)}.ctree")
 os.replace(top + ".ctree.new", top + ".ctree"); os.replace(top + ".jobs.new", top + ".jobs")
+for x in (".ctree", ".jobs"): os.replace(sub + x, sub + x + ".merged")   # so nothing treats this plan as pending
 print(f"merged {PRE} piece {i}: {M} sub-pieces, now {len(jobs)} pieces")
