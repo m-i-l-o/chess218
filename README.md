@@ -1,26 +1,56 @@
 # chess218: a Lean proof that White has at most 218 legal moves
 
-**Claim** (`Bound.V218.reachable_white_le_218` in `lean/Bound/Final218.lean`): in every position
-reachable from the starting position in a real game, with White to move, White has at most
-218 legal moves.
+**Theorem** (`Bound.V218.reachable_white_le_218`, in `lean/Bound/Final218.lean`): in every position reachable
+from the starting position in a legal game, with White to move, White has at most 218 legal moves.
 
-## How it works
-- `lean/Bound/Chess.lean` defines the rules of chess. This is the part to read to trust the statement.
-- A linear "counting model" over-estimates White's moves. Every rule of the model is proven
-  to hold in real chess (`Faithful240.lean` and friends).
-- For each of the 64 squares of the Black king, a certificate tree (`lean/Bound/data218/t<K>.ctree`)
-  shows the model can't exceed 218. `chkA` (`Tree.lean`) checks a tree; `chkA_sound` proves that a
-  passing tree really bounds the model. The trees are produced by an untrusted search program
-  (`gen/gen4.py`). A wrong tree just fails the check.
-- `Final218.lean` puts the 64 squares together.
+218 is attained (Petrović's position), so this is the exact maximum. The result itself was first established by
+Tobs40 (lichess.org/@/Tobs40) with an integer-programming solver; this project re-derives it with every step
+checked by Lean, so no solver, model code or hand argument has to be trusted.
 
-## Trust
-Lean's kernel, plus Lean's compiler (the checks use `native_decide`). Run
-`#print axioms Bound.V218.reachable_white_le_218` to see exactly what is assumed.
+## What is proven, and how
 
-## Reproduce
-On Ubuntu: `bash run.sh` (builds any missing trees on all cores, then checks everything in Lean);
-`bash run.sh status` for progress.
+1. **Chess** is defined in `lean/Bound/Chess.lean` (~450 lines): board, moves, legality, games from the start
+   position. *This is the part a reader must check by eye to trust the statement.*
+2. **A counting model.** For each position, a vector of 0/1 (and small integer) variables records which pieces stand
+   where and which moves are available. A list of linear rules (`Model240.lean`, `rulesL`) holds for every real
+   position — each rule is proven from the chess definitions (`Faithful240.lean` and friends) — and the model's
+   objective is an upper bound on White's legal moves (`legal_le_model2`).
+3. **Case split on the Black king's square** (64 cases). For each, a *certificate tree* shows the model's value is
+   at most 218: every leaf carries weights whose combination of rules bounds the objective below 219, and every
+   split covers both values of a variable. `chkA` (`Tree.lean`) checks a tree; `chkA_sound` proves that a passing
+   tree really bounds the model. Big squares are cut into a *top* tree with numbered holes plus separately checked
+   pieces (`Split.lean`: `chkT`, `chkT_sound`).
+4. `Final218.lean` combines the 64 squares into the theorem above.
 
-Ideas credited: the integer-programming approach to the 218 question follows Tobs40's work
-(lichess.org/@/Tobs40). All code here is written from scratch.
+The certificate trees are produced by untrusted programs (`gen/gen4.py`, `gen/gen5.py`, using the HiGHS LP solver).
+A wrong tree is simply rejected by the checker; it cannot make Lean accept a false statement.
+
+## What has to be trusted
+
+- Lean's kernel, and Lean's compiler: the tree checks use `native_decide`, which runs compiled code. This shows up
+  as the axiom `Lean.ofReduceBool` in `#print axioms Bound.V218.reachable_white_le_218`.
+- That `Chess.lean` says what chess is.
+Nothing else: there is no `sorry`, and no solver output is taken on trust.
+
+## Re-checking it yourself
+
+The trees are several GB and are not stored in git (archive: `trees218.tar.gz`).
+```
+git clone https://github.com/m-i-l-o/chess218 && cd chess218
+tar -xzf /path/to/trees218.tar.gz          # fills lean/Bound/data218
+curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+export PATH=$HOME/.elan/bin:$PATH
+cd lean && python3 gen_lean218.py && lake build Bound.Final218
+echo 'import Bound.Final218
+#print axioms Bound.V218.reachable_white_le_218' > /tmp/ax.lean && lake env lean /tmp/ax.lean
+```
+The build checks every certificate. Expect roughly an hour or two on a 64-core machine, much longer on a laptop.
+
+## Producing the trees from scratch (optional)
+`bash run.sh` on an Ubuntu machine builds every tree on all cores (`bash run.sh status` for progress), and
+`assist.sh` / `merger.sh` re-split long-running pieces. `bash lean.sh` then cuts oversized files, writes the Lean
+modules and checks everything. `SAVING.md` covers copying the trees off a rented machine.
+
+## Credits
+The integer-programming approach to the 218 question follows Tobs40's work. All code here is written from scratch;
+it uses only Lean's core library (no Mathlib) for the proof, and HiGHS (search only, untrusted) to find certificates.
