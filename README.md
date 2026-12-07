@@ -43,7 +43,7 @@ Nothing else: there is no `sorry`, and no solver output is taken on trust.
 
 ## Re-checking it yourself
 
-The trees are several GB and are not stored in git (archive: `trees218.tar.gz`).
+The trees (5,162 files, 19.7 GB; 8.6 GiB as `trees218.tar.gz`) are not stored in git. Checking needs about 70 GB of free disk.
 ```
 git clone https://github.com/m-i-l-o/chess218 && cd chess218
 tar -xzf /path/to/trees218.tar.gz          # fills lean/Bound/data218
