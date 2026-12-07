@@ -34,10 +34,11 @@ rm -f $D/*.rows $D/*.part $D/t*.s*.top.* 2>/dev/null
 echo "== $(date) writing Lean modules"
 cd lean && rm -f Bound/T218/*.lean && python3 gen_lean218.py
 echo "== $(date) building (this is the long part)"
-lake build Bound.Final218 2>&1 | grep -v deprecat | grep -E "error|✖|Build" | tail -n 20
+lake build Bound.Final218 Bound.Black218 2>&1 | grep -v deprecat | grep -E "error|✖|Build" | tail -n 20
 cat > /tmp/ax.lean <<'L'
-import Bound.Final218
+import Bound.Black218
 #print axioms Bound.V218.reachable_white_le_218
+#print axioms Bound.V218.reachable_le_218
 L
 echo "== $(date) axioms of the main theorem:"
 lake env lean /tmp/ax.lean

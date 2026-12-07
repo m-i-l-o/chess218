@@ -1,5 +1,11 @@
 # chess218: a Lean proof that White has at most 218 legal moves
 
+**Black too (new):** `Bound.V218.reachable_le_218` in `lean/Bound/Black218.lean` covers whoever is to move. Flipping
+the board top to bottom and swapping colours turns a Black-to-move position into a White-to-move one with the same
+number of legal moves (`Mirror.lean`, `MirrorPlay.lean`), so the same 64 square results apply. The flip argument is
+checked (`lake build Bound.Black218Of`, no extra trees needed); the one-line combination with `Final218` still needs a
+run on a machine that has the full build (`lake build Bound.Black218`).
+
 **Status: complete.** `lake build Bound.Final218` succeeds (10,280 modules, checked on 7 December 2026).
 
 **Theorem** (`Bound.V218.reachable_white_le_218`, in `lean/Bound/Final218.lean`): in every position reachable
