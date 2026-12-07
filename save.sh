@@ -21,7 +21,7 @@ missing = [f for f in out if not os.path.exists(f)]
 assert not missing, f"missing: {missing[:5]}"
 print("\n".join(out))
 PY
-SZ=$(cat proof_files.txt | xargs du -cb | tail -1 | cut -f1)
+SZ=$(tr "\n" "\0" < proof_files.txt | du -cb --files0-from=- | tail -1 | cut -f1)
 echo "$(wc -l < proof_files.txt) files, $((SZ/1000000)) MB before compression"
 echo "== $(date) streaming trees218.tar.gz to s3://$B/"
 tar -cf - -T proof_files.txt | gzip -6 | tee >(sha256sum | sed 's|-|trees218.tar.gz|' > ~/trees218.sha256) | aws s3 cp - s3://$B/trees218.tar.gz --expected-size $SZ --only-show-errors
