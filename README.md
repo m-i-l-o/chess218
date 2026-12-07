@@ -1,5 +1,7 @@
 # chess218: a Lean proof that White has at most 218 legal moves
 
+**Status: complete.** `lake build Bound.Final218` succeeds (10,280 modules, checked on 7 December 2026).
+
 **Theorem** (`Bound.V218.reachable_white_le_218`, in `lean/Bound/Final218.lean`): in every position reachable
 from the starting position in a legal game, with White to move, White has at most 218 legal moves.
 
@@ -27,8 +29,10 @@ A wrong tree is simply rejected by the checker; it cannot make Lean accept a fal
 
 ## What has to be trusted
 
-- Lean's kernel, and Lean's compiler: the tree checks use `native_decide`, which runs compiled code. This shows up
-  as the axiom `Lean.ofReduceBool` in `#print axioms Bound.V218.reachable_white_le_218`.
+- Lean's kernel, and Lean's compiler: the tree checks use `native_decide`, which runs compiled code. In this Lean
+  version each such check is recorded as its own axiom (`..._native.native_decide.ax_1_1`, 5,113 of them), stating
+  that the compiled checker returned `true`. `#print axioms Bound.V218.reachable_white_le_218` lists exactly these plus
+  Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`) — and no `sorryAx`.
 - That `Chess.lean` says what chess is.
 Nothing else: there is no `sorry`, and no solver output is taken on trust.
 
