@@ -3,3 +3,4 @@ logs/
 run.log
 *.rows
 *.part
+__pycache__/
