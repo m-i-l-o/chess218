@@ -34,6 +34,13 @@ checked by Lean, so no solver, model code or hand argument has to be trusted.
 The certificate trees are produced by untrusted programs (`gen/gen4.py`, `gen/gen5.py`, using the HiGHS LP solver).
 A wrong tree is simply rejected by the checker; it cannot make Lean accept a false statement.
 
+**Why the solver's numbers have decimals.** To search quickly, the solver relaxes the model: variables may take
+fractional values ("0.43 of a queen on e8"). That can only over-count, so its maximum is a safe upper bound. With the
+Black king on g8, for example, it starts at 245.95. Each split fixes one variable to 0 or 1, and the bound drops; one
+real branch on g8 reaches 215.37 after eight splits, below 219, so it becomes a leaf. Real positions have whole
+numbers of moves, so a bound below 219 means at most 218. The leaf's weights (scaled to integers) are what Lean
+checks, so the solver's arithmetic is never trusted.
+
 ## What has to be trusted
 
 - Lean's kernel, and Lean's compiler: the tree checks use `native_decide`, which runs compiled code. In this Lean
