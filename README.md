@@ -1,4 +1,4 @@
-# chess218: a Lean proof that White has at most 218 legal moves
+# chess218: a Lean proof that the side to move has at most 218 legal moves
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24958724.svg)](https://doi.org/10.5281/zenodo.24958724) Certificate data on Zenodo
 
