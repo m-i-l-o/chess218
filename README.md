@@ -1,5 +1,7 @@
 # chess218: a Lean proof that White has at most 218 legal moves
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24958724.svg)](https://doi.org/10.5281/zenodo.24958724) Certificate data on Zenodo
+
 **Both sides:** `Bound.V218.reachable_le_218` (`lean/Bound/Black218.lean`): whoever is to move has at most 218 legal
 moves. Flipping the board top to bottom and swapping colours turns a Black-to-move position into a White-to-move one
 with the same number of legal moves (`Mirror.lean`, `MirrorPlay.lean`), so the same 64 square results apply.
